@@ -61,5 +61,7 @@ public class Guild
 
     public ICollection<GuildShortcut> Shortcuts { get; set; }
 
+    public ICollection<AutoPost> AutoPosts { get; set; }
+
     public ulong? WhoKnowsWhitelistRoleId { get; set; }
 }

@@ -51,6 +51,7 @@ public class TimerService : IDisposable
     private readonly EurovisionService _eurovisionService;
     private readonly UpdateQueueHandler _updateQueueHandler;
     private readonly ShortcutService _shortcutService;
+    private readonly AutoPostService _autoPostService;
     private readonly IServiceProvider _serviceProvider;
 
     public FeaturedLog CurrentFeatured;
@@ -70,9 +71,10 @@ public class TimerService : IDisposable
         StatusHandler.StatusHandlerClient statusHandler,
         HttpClient httpClient,
         BotListService botListService,
-        EurovisionService eurovisionService, ShortcutService shortcutService, IServiceProvider serviceProvider)
+        EurovisionService eurovisionService, ShortcutService shortcutService, AutoPostService autoPostService, IServiceProvider serviceProvider)
     {
         this._serviceProvider = serviceProvider;
+        this._autoPostService = autoPostService;
         this._client = client;
         this._userService = userService;
         this._indexService = indexService;
@@ -206,6 +208,9 @@ public class TimerService : IDisposable
 
         Log.Information($"RecurringJob: Adding {nameof(EnrichMissingMetadata)}");
         RecurringJob.AddOrUpdate(nameof(EnrichMissingMetadata), () => EnrichMissingMetadata(), "*/20 * * * *");
+
+        Log.Information($"RecurringJob: Adding {nameof(ProcessAutoPosts)}");
+        RecurringJob.AddOrUpdate(nameof(ProcessAutoPosts), () => ProcessAutoPosts(), "0 * * * *");
     }
 
     public async Task UpdateStatus()
@@ -729,6 +734,20 @@ public class TimerService : IDisposable
         {
             Log.Error(e, nameof(EnrichMissingMetadata));
             throw;
+        }
+    }
+
+    public async Task ProcessAutoPosts()
+    {
+        Log.Information($"Running {nameof(ProcessAutoPosts)}");
+
+        try
+        {
+            await this._autoPostService.ProcessDueAutoPostsAsync();
+        }
+        catch (Exception e)
+        {
+            Log.Error(e, nameof(ProcessAutoPosts));
         }
     }
 

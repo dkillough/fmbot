@@ -13,6 +13,7 @@ namespace FMBot.Persistence.EntityFrameWork
         public virtual DbSet<Guild> Guilds { get; set; }
         public virtual DbSet<Channel> Channels { get; set; }
         public virtual DbSet<Webhook> Webhooks { get; set; }
+        public virtual DbSet<AutoPost> AutoPosts { get; set; }
 
         public virtual DbSet<GuildBlockedUser> GuildBlockedUsers { get; set; }
         public virtual DbSet<GuildUser> GuildUsers { get; set; }
@@ -620,6 +621,17 @@ namespace FMBot.Persistence.EntityFrameWork
 
                 entity.HasOne(sc => sc.Guild)
                     .WithMany(s => s.Webhooks)
+                    .HasForeignKey(sc => sc.GuildId);
+            });
+
+            modelBuilder.Entity<AutoPost>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+
+                entity.HasIndex(e => new { e.NextPostTime, e.IsActive });
+
+                entity.HasOne(sc => sc.Guild)
+                    .WithMany(s => s.AutoPosts)
                     .HasForeignKey(sc => sc.GuildId);
             });
         }

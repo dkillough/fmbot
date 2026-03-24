@@ -305,7 +305,8 @@ public class Startup
             .AddSingleton<GuildDisabledCommandService>()
             .AddSingleton<ChannelToggledCommandService>()
             .AddSingleton<DisabledChannelService>()
-            .AddSingleton<WebhookService>();
+            .AddSingleton<WebhookService>()
+            .AddSingleton<AutoPostService>();
 
         // WhoKnows services
         services

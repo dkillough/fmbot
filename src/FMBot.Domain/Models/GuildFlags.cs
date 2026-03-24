@@ -9,4 +9,5 @@ public enum GuildFlags : long
     PremiumServerTester = 1 << 2,
     LegacyWhoKnowsWhitelist = 1 << 3,
     Banned = 1 << 4,
+    AutoPostEnabled = 1 << 5,
 }
